@@ -22,8 +22,9 @@ let chartsLoaderPromise: null | Promise<GoogleChartLoader> = null;
 const loadedPackages = new Map();
 
 export function getChartsLoader(): Promise<GoogleChartLoader> {
-  // If already included in the page:
-  if (window.google !== undefined) {
+  // If already included in the page. Check `google.charts` itself: other
+  // Google APIs (Identity Services, Maps) also define `window.google`.
+  if (window.google !== undefined && window.google.charts !== undefined) {
     return Promise.resolve(window.google.charts);
   }
 
@@ -48,7 +49,7 @@ export function getChartsLoader(): Promise<GoogleChartLoader> {
       // Use addEventListener so we don't clobber an onload handler that
       // another instance may have already set on a shared loader script.
       script.addEventListener('load', () => {
-        if (window.google !== undefined) {
+        if (window.google !== undefined && window.google.charts !== undefined) {
           resolve(window.google.charts);
         }
       });
